@@ -11,6 +11,15 @@
 An open-source **AI Agent Skill** and standalone **native PowerShell diagnostic toolkit** for Windows 10/11 — **100% local, offline, zero-telemetry, and zero external dependencies**.
 
 <p align="center">
+  <a href="./docs/assets/windows-pc-doctor-pt-vertical.mp4" title="Assista ao vídeo curto em Português (BR)">
+    <img src="./docs/assets/promo-pt-preview.gif" alt="windows-pc-doctor vídeo curto em Português (BR)" width="360">
+  </a>
+</p>
+<p align="center">
+  <em>▲ Vídeo curto em Português (BR) — assista ao <a href="./docs/assets/windows-pc-doctor-pt-vertical.mp4"><code>mp4</code></a> direto no repositório.</em>
+</p>
+
+<p align="center">
   <a href="https://marlon-agents.github.io/windows-pc-doctor/#demo" title="Watch the full 24s HD promo video with sound">
     <img src="./docs/assets/promo-preview.gif" alt="windows-pc-doctor 24s launch demo preview" width="820">
   </a>
@@ -57,6 +66,8 @@ windows-pc-doctor/
 │   ├── index.html                          # CraftLab-inspired bilingual landing page (EN / PT-BR)
 │   └── assets/
 │       ├── windows-pc-doctor-promo.mp4     # 1280x720 HD launch video with procedural audio (-14 LUFS)
+│       ├── windows-pc-doctor-pt-vertical.mp4 # 720x1280 PT-BR short video (24s)
+│       ├── promo-pt-preview.gif            # Animated README preview (PT-BR short)
 │       ├── promo-preview.gif               # Animated README preview
 │       ├── promo-poster.jpg                # Video poster & OpenGraph social card
 │       └── mark.svg                        # Brand monogram
@@ -143,3 +154,4 @@ Ou copie `skills/windows-pc-doctor` para a pasta de skills do seu agente (`~/.ge
 
 ## License
 Distributed under the [MIT License](./LICENSE).
+
