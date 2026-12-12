@@ -1,0 +1,70 @@
+name: Windows CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate SKILL.md frontmatter
+        shell: powershell
+        run: |
+          $skillPath = "skills/windows-pc-doctor/SKILL.md"
+          if (-not (Test-Path $skillPath)) { throw "Missing $skillPath" }
+          $raw = Get-Content -Raw $skillPath
+          if ($raw -notmatch '(?ms)^---\r?\n.*?^name:\s*windows-pc-doctor\r?\n.*?^description:.*?^---') {
+            throw "Invalid or mismatched YAML frontmatter in $skillPath"
+          }
+          Write-Output "SKILL.md frontmatter OK."
+
+      - name: PowerShell AST Syntax Check
+        shell: powershell
+        run: |
+          $scriptPath = (Resolve-Path "skills/windows-pc-doctor/scripts/pc_doctor.ps1").Path
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.ToString() }
+            exit 1
+          }
+          Write-Output "AST parse OK (0 syntax errors)."
+
+      - name: Run Read-Only Smoke Tests (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $script = "skills\windows-pc-doctor\scripts\pc_doctor.ps1"
+
+          Write-Output "--- 1. diagnose ---"
+          $diag = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Mode diagnose
+          if ($LASTEXITCODE -ne 0) { throw "diagnose exited with $LASTEXITCODE" }
+          if (($diag -join "`n") -notmatch '=== HARDWARE, POWER & SYSTEM ===') { throw "Missing diagnose header" }
+          if (($diag -join "`n") -notmatch '=== CRITICAL SYSTEM EVENTS') { throw "Missing event log section" }
+
+          Write-Output "--- 2. startup-audit ---"
+          powershell -NoProfile -ExecutionPolicy Bypass -File $script -Mode startup-audit
+          if ($LASTEXITCODE -ne 0) { throw "startup-audit exited with $LASTEXITCODE" }
+
+          Write-Output "--- 3. startup-disable safety guardrails ---"
+          $guard = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Mode startup-disable -Names "*,OneDrive,SecurityHealth" -DryRun
+          if ($LASTEXITCODE -ne 0) { throw "startup-disable dry-run exited with $LASTEXITCODE" }
+          if (($guard -join "`n") -notmatch 'BLOCKED: invalid blanket wildcard') { throw "Wildcard block failed" }
+
+          Write-Output "--- 4. cleanup-safe dry-run ---"
+          $clean = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Mode cleanup-safe -DryRun
+          if ($LASTEXITCODE -ne 0) { throw "cleanup-safe dry-run exited with $LASTEXITCODE" }
+          if (($clean -join "`n") -notmatch '\[DRY-RUN\] Estimated safe cleanup total') { throw "Missing cleanup dry-run summary" }
+
+          Write-Output "--- 5. diskmap invalid drive handling ---"
+          $badDrive = powershell -NoProfile -ExecutionPolicy Bypass -File $script -Mode diskmap -Drive Z
+          if ($LASTEXITCODE -ne 0) { throw "diskmap invalid drive exited with $LASTEXITCODE" }
+          if (($badDrive -join "`n") -notmatch "ERROR: Drive 'Z:' not found") { throw "Invalid drive message missing" }
+
+          Write-Output "All smoke tests passed!"
