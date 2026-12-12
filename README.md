@@ -1,13 +1,23 @@
 # Windows PC Doctor (`windows-pc-doctor`)
 
+[![Landing Page](https://img.shields.io/badge/Landing%20Page-Live%20Demo-C8F542?style=flat&labelColor=121316)](https://marlon-agents.github.io/windows-pc-doctor/)
+[![Windows CI](https://github.com/marlon-agents/windows-pc-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/marlon-agents/windows-pc-doctor/actions/workflows/ci.yml)
 [![Windows](https://img.shields.io/badge/OS-Windows%2010%20%2F%2011-0078D6?logo=windows)](https://github.com/marlon-agents/windows-pc-doctor)
 [![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B%20%7C%207%2B-5391FE?logo=powershell)](https://github.com/marlon-agents/windows-pc-doctor)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-2EA043)](https://github.com/marlon-agents/windows-pc-doctor)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-> **[🇺🇸 English](#-english)** | **[🇧🇷 Português (BR)](#-português-br)**
+> **[🌐 Live Landing Page](https://marlon-agents.github.io/windows-pc-doctor/)** · **[🎬 Watch 24s Promo Video (HD + Audio)](https://marlon-agents.github.io/windows-pc-doctor/#demo)** · **[🇺🇸 English](#-english)** · **[🇧🇷 Português (BR)](#-português-br)**
 
 An open-source **AI Agent Skill** and standalone **native PowerShell diagnostic toolkit** for Windows 10/11 — **100% local, offline, zero-telemetry, and zero external dependencies**.
+
+<p align="center">
+  <a href="https://marlon-agents.github.io/windows-pc-doctor/#demo" title="Watch the full 24s HD promo video with sound">
+    <img src="./docs/assets/promo-preview.gif" alt="windows-pc-doctor 24s launch demo preview" width="820">
+  </a>
+</p>
+<p align="center">
+  <em>▲ 24-second launch demo — <a href="https://marlon-agents.github.io/windows-pc-doctor/#demo"><strong>Watch full HD video with sound on the landing page</strong></a> or view <a href="./docs/assets/windows-pc-doctor-promo.mp4"><code>docs/assets/windows-pc-doctor-promo.mp4</code></a> directly in this repo.</em>
+</p>
 
 ---
 
@@ -43,6 +53,13 @@ windows-pc-doctor/
 │   │   └── feature_request.md
 │   └── workflows/
 │       └── ci.yml                          # Windows CI: AST, frontmatter & read-only smoke tests
+├── docs/                                   # GitHub Pages landing page + promo video assets
+│   ├── index.html                          # CraftLab-inspired bilingual landing page (EN / PT-BR)
+│   └── assets/
+│       ├── windows-pc-doctor-promo.mp4     # 1280x720 HD launch video with procedural audio (-14 LUFS)
+│       ├── promo-preview.gif               # Animated README preview
+│       ├── promo-poster.jpg                # Video poster & OpenGraph social card
+│       └── mark.svg                        # Brand monogram
 ├── skills/
 │   └── windows-pc-doctor/
 │       ├── SKILL.md                        # Agent Skill manifest, thresholds & safety rules

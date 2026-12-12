@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>windows-pc-doctor — Native Windows 10/11 Diagnostics &amp; Safe Optimization Skill</title>
+<meta name="description" content="Open-source AI Agent Skill and standalone PowerShell diagnostic toolkit for Windows 10/11. 100% local, offline, language-independent, read-only by default, and CI-verified.">
+<link rel="canonical" href="https://marlon-agents.github.io/windows-pc-doctor/">
+<link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="windows-pc-doctor">
+<meta property="og:title" content="windows-pc-doctor — Native Windows 10/11 Diagnostics Skill">
+<meta property="og:description" content="Diagnose freezes, RAM pressure, disk latency, throttling, BSODs, and full drives in ~10 seconds. 100% local PowerShell 5.1+/7+ skill for AI agents.">
+<meta property="og:url" content="https://marlon-agents.github.io/windows-pc-doctor/">
+<meta property="og:image" content="https://marlon-agents.github.io/windows-pc-doctor/assets/promo-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="windows-pc-doctor — Windows Diagnostics Agent Skill">
+<meta name="twitter:description" content="100% local, zero-dependency Windows 10/11 diagnostics &amp; reversible optimization for AI agents and PowerShell.">
+<meta name="twitter:image" content="https://marlon-agents.github.io/windows-pc-doctor/assets/promo-poster.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "windows-pc-doctor",
+  "codeRepository": "https://github.com/marlon-agents/windows-pc-doctor",
+  "programmingLanguage": ["PowerShell", "C#"],
+  "operatingSystem": "Windows 10, Windows 11",
+  "license": "https://opensource.org/licenses/MIT",
+  "url": "https://marlon-agents.github.io/windows-pc-doctor/",
+  "description": "Native Windows 10/11 PC diagnostics and safe optimization skill for AI agents and PowerShell. 100% local, zero dependencies.",
+  "author": {
+    "@type": "Person",
+    "name": "Marlon Ferreira",
+    "url": "https://github.com/marlon-agents"
+  }
+}
+</script>
+<style>
+:root{
+  --bg:#0A0A0B;
+  --surface:#121316;
+  --surface-2:#191B20;
+  --ink:#F6F7F2;
+  --muted:#A1A7B3;
+  --line:#252830;
+  --lime:#C8F542;
+  --lime-ink:#0A0A0B;
+  --coral:#FF5C5C;
+  --amber:#FFB84D;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font:500 17px/1.6 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:36px 36px;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+code{
+  font:600 .88em 'JetBrains Mono',ui-monospace,monospace;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:6px;padding:1px 6px;color:#E5E7EB;
+}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+
+/* Top bar */
+.bar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(10,10,11,.88);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;height:66px}
+.brand{
+  display:flex;align-items:center;gap:12px;text-decoration:none;
+  font:800 17px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:-.02em;
+}
+.brand img{width:32px;height:32px;border-radius:8px;display:block}
+.bar nav{
+  display:flex;gap:22px;align-items:center;
+  font:600 12.5px 'JetBrains Mono',ui-monospace,monospace;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--muted);
+}
+.bar nav a{text-decoration:none;transition:color .15s}
+.bar nav a:hover{color:var(--ink)}
+.lang-btn{
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:8px;padding:6px 10px;cursor:pointer;
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;transition:border-color .15s,color .15s;
+}
+.lang-btn:hover{border-color:var(--lime);color:var(--lime)}
+.bar .go{
+  background:var(--lime);color:var(--lime-ink);
+  padding:8px 15px;border-radius:10px;font-weight:800;
+}
+.bar .go:hover{color:var(--lime-ink);opacity:.92}
+
+/* Hero */
+.hero{padding:80px 0 68px;border-top:0}
+.hero-top{max-width:920px}
+.pill{
+  display:inline-flex;align-items:center;gap:8px;
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;
+  border:1px solid var(--line);border-radius:999px;padding:6px 14px;
+  background:var(--surface);color:var(--lime);margin-bottom:22px;
+}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);display:inline-block}
+h1{font:800 clamp(38px,6vw,72px)/1.02 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.035em}
+h1 .accent{color:var(--lime)}
+.sub{margin-top:22px;max-width:42em;font-size:19.5px;color:var(--muted);line-height:1.55}
+.cta{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1.5px solid var(--lime);border-radius:12px;padding:12px 20px;
+  font:700 15px 'Plus Jakarta Sans',system-ui,sans-serif;text-decoration:none;
+  background:var(--lime);color:var(--lime-ink);cursor:pointer;transition:transform .15s,opacity .15s;
+}
+.btn:hover{transform:translateY(-1px);opacity:.94}
+.btn.alt{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.alt:hover{border-color:#3b404d}
+
+/* Quick inline install strip */
+.install-strip{
+  margin-top:24px;display:inline-flex;align-items:center;gap:14px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:10px 14px 10px 18px;font:600 14px 'JetBrains Mono',ui-monospace,monospace;
+  max-width:100%;
+}
+.install-strip .pfx{color:var(--lime)}
+.install-strip .cmd-txt{color:var(--ink);word-break:break-all}
+
+/* Video Theater Showcase */
+.theater{
+  margin-top:44px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 28px 80px rgba(0,0,0,.55);
+}
+.theater-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;background:var(--surface-2);border-bottom:1px solid var(--line);
+  font:600 12.5px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted);
+}
+.dots{display:flex;gap:7px;align-items:center}
+.dots span{width:10px;height:10px;border-radius:50%;background:#323744}
+.theater-body{background:#000;line-height:0;position:relative}
+.theater video{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#0A0A0B}
+.chapters{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  padding:12px 18px;border-top:1px solid var(--line);background:var(--surface);
+}
+.chap-list{display:flex;gap:8px;flex-wrap:wrap}
+.chap{
+  font:600 12px 'JetBrains Mono',ui-monospace,monospace;
+  background:var(--surface-2);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:5px 12px;cursor:pointer;transition:all .15s;
+}
+.chap:hover,.chap.active{border-color:var(--lime);color:var(--lime);background:rgba(200,245,66,.08)}
+.dl-link{
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--muted);
+  text-decoration:none;
+}
+.dl-link:hover{color:var(--lime)}
+
+/* Sections */
+section{padding:76px 0;border-top:1px solid var(--line)}
+.kicker{
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--lime);margin-bottom:12px;
+}
+h2{
+  font:800 clamp(28px,4vw,44px)/1.08 'Plus Jakarta Sans',system-ui,sans-serif;
+  letter-spacing:-.025em;margin-bottom:18px;max-width:21em;
+}
+.lead{max-width:45em;font-size:18px;color:var(--muted)}
+
+/* Pillars grid */
+.pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:34px}
+.pillar{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;display:flex;flex-direction:column;gap:10px;
+}
+.pillar .idx{font:700 12px 'JetBrains Mono',ui-monospace,monospace;color:var(--lime)}
+.pillar h3{font:800 19.5px 'Plus Jakarta Sans',system-ui,sans-serif}
+.pillar p{font-size:14.5px;color:var(--muted);line-height:1.52}
+
+/* Filter bar */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0 8px}
+.flt{
+  font:700 12.5px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em;
+  background:var(--surface);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:7px 15px;cursor:pointer;transition:all .15s;
+}
+.flt:hover{color:var(--ink);border-color:#3d4250}
+.flt.active{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+
+/* Mode rows */
+.modes-list{margin-top:18px}
+.row{
+  display:grid;grid-template-columns:.92fr 1.08fr;gap:36px;align-items:center;
+  padding:34px 0;border-top:1px solid var(--line);
+}
+.row:first-child{border-top:0}
+.row.hidden{display:none}
+.badge{
+  display:inline-block;font:700 11.5px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;
+  letter-spacing:.07em;background:rgba(200,245,66,.12);color:var(--lime);
+  border:1px solid rgba(200,245,66,.35);border-radius:999px;padding:3px 11px;
+}
+.badge.safe{background:rgba(200,245,66,.12);color:var(--lime)}
+.badge.mut{background:rgba(255,184,77,.12);color:var(--amber);border-color:rgba(255,184,77,.35)}
+.row h3{font:800 28px 'JetBrains Mono',ui-monospace,monospace;margin:10px 0 10px;letter-spacing:-.02em}
+.row p{color:var(--muted);font-size:16px}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.tags span{
+  font:600 12px 'JetBrains Mono',ui-monospace,monospace;border:1px solid var(--line);
+  border-radius:8px;padding:3px 10px;background:var(--surface);color:#D5DAE3;
+}
+.codecard{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+  font:500 13px/1.68 'JetBrains Mono',ui-monospace,monospace;color:#E5E7EB;overflow-x:auto;
+  white-space:pre;
+}
+.codecard .cm{color:#7B8496}
+.codecard .ok{color:var(--lime)}
+.codecard .err{color:var(--coral)}
+.codecard .wrn{color:var(--amber)}
+
+/* Principles */
+.rules{list-style:none;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:0 44px;margin-top:20px}
+.rules li{display:grid;grid-template-columns:48px 1fr;gap:8px;padding:24px 0;border-top:1px solid var(--line)}
+.rules .n{font:800 14px 'JetBrains Mono',ui-monospace,monospace;color:var(--lime);padding-top:4px}
+.rules h3{font:800 20px 'Plus Jakarta Sans',system-ui,sans-serif;margin-bottom:4px}
+.rules p{color:var(--muted);font-size:15.5px}
+
+/* Mission banner */
+.mission{
+  background:linear-gradient(135deg,#121418 0%,#171A21 100%);
+  border:1px solid var(--line);border-radius:20px;padding:46px;
+}
+.mission h2{max-width:22em;line-height:1.14}
+
+/* Quickstart & CLI */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.card .lab{
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--lime);margin-bottom:8px;
+}
+.card p{font-size:15px;color:var(--muted)}
+.card a{color:var(--ink)}
+
+.cli-box{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.cli-head{
+  display:flex;justify-content:space-between;align-items:center;padding:10px 16px;
+  border-bottom:1px solid var(--line);background:var(--surface-2);flex-wrap:wrap;gap:10px;
+}
+.cli-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.cli-tab{
+  font:700 12.5px 'JetBrains Mono',ui-monospace,monospace;background:transparent;color:var(--muted);
+  border:1px solid transparent;border-radius:8px;padding:5px 11px;cursor:pointer;
+}
+.cli-tab.active{background:var(--bg);color:var(--lime);border-color:var(--line)}
+.copy-btn{
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:8px;padding:5px 12px;cursor:pointer;
+}
+.copy-btn:hover{border-color:var(--lime);color:var(--lime)}
+pre.cli-pre{padding:18px 20px;overflow:auto;font:500 13.5px/1.68 'JetBrains Mono',ui-monospace,monospace;color:#E5E7EB}
+
+footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:14.5px;color:var(--muted)}
+footer .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:30px}
+footer h4{
+  font:700 12px 'JetBrains Mono',ui-monospace,monospace;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--ink);margin-bottom:10px;
+}
+footer a{display:block;text-decoration:none;margin:5px 0}
+footer a:hover{color:var(--ink);text-decoration:underline}
+
+@media(max-width:900px){
+  .pillars{grid-template-columns:repeat(2,1fr)}
+  .row,.steps,.rules,footer .cols{grid-template-columns:1fr}
+  .bar nav a:not(.go){display:none}
+  .mission{padding:28px}
+  .hero{padding:52px 0 44px}
+}
+@media(max-width:540px){
+  .pillars{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <img src="assets/mark.svg" alt="windows-pc-doctor mark" width="32" height="32">
+      <span>windows-pc-doctor</span>
+    </a>
+    <nav>
+      <a href="#pillars" data-i18n="nav_pillars">Pillars</a>
+      <a href="#modes" data-i18n="nav_modes">Modes</a>
+      <a href="#standards" data-i18n="nav_standards">Standards</a>
+      <a href="#quickstart" data-i18n="nav_quickstart">Quickstart</a>
+      <button class="lang-btn" id="langToggle" type="button" title="Switch language">PT-BR</button>
+      <a class="go" href="https://github.com/marlon-agents/windows-pc-doctor">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero" id="demo">
+    <div class="hero-top">
+      <span class="pill" data-i18n="hero_pill">Open-Source Agent Skill · Windows 10/11 · MIT</span>
+      <h1 data-i18n="hero_h1">Native diagnostics &amp; safe optimization for <span class="accent">Windows PCs</span>.</h1>
+      <p class="sub" data-i18n="hero_sub">Give your AI coding agent or PowerShell terminal a single 100% local, zero-dependency skill to diagnose freezes, RAM pressure, disk latency, throttling, BSODs, and full drives in ~10 seconds.</p>
+      <div class="cta">
+        <a class="btn" href="#quickstart" data-i18n="cta_install">Install Skill</a>
+        <a class="btn alt" href="https://github.com/marlon-agents/windows-pc-doctor" data-i18n="cta_github">View on GitHub</a>
+        <a class="btn alt" href="https://github.com/marlon-agents/windows-pc-doctor/releases/tag/v1.0.0">Release v1.0.0</a>
+      </div>
+      <div class="install-strip">
+        <span class="pfx">$</span>
+        <span class="cmd-txt" id="heroCmd">npx skills add marlon-agents/windows-pc-doctor</span>
+        <button class="copy-btn" id="copyHero" type="button">Copy</button>
+      </div>
+    </div>
+
+    <div class="theater">
+      <div class="theater-head">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span data-i18n="video_caption">24s Launch Demo · 1280×720 HD · Procedural Audio (-14 LUFS)</span>
+      </div>
+      <div class="theater-body">
+        <video id="promoVideo" src="assets/windows-pc-doctor-promo.mp4" poster="assets/promo-poster.jpg" controls playsinline preload="metadata" aria-label="windows-pc-doctor launch promo video"></video>
+      </div>
+      <div class="chapters">
+        <div class="chap-list" role="group" aria-label="Video chapters">
+          <button class="chap active" type="button" data-seek="0">00s Hook</button>
+          <button class="chap" type="button" data-seek="4.2">04s Live Triage</button>
+          <button class="chap" type="button" data-seek="9.8">10s BFS DiskMap</button>
+          <button class="chap" type="button" data-seek="15.0">15s Guardrails</button>
+          <button class="chap" type="button" data-seek="19.8">20s Install</button>
+        </div>
+        <a class="dl-link" href="assets/windows-pc-doctor-promo.mp4" download>Download MP4 &darr;</a>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section id="pillars">
+  <div class="wrap">
+    <div class="kicker" data-i18n="k1">01 / Diagnostic Pillars</div>
+    <h2 data-i18n="h2_1">Real hardware &amp; OS telemetry, structured in four deterministic tracks.</h2>
+    <p class="lead" data-i18n="lead_1">No fragile localized <code>Get-Counter</code> strings, no third-party installers, and no guesswork. Every metric runs through native Windows CIM/WMI, XPath Event Logs, and Win32 APIs.</p>
+    <div class="pillars">
+      <div class="pillar">
+        <span class="idx">PILLAR 01</span>
+        <h3 data-i18n="p1_t">2-Sample Live Metrics</h3>
+        <p data-i18n="p1_d">Measures real per-process CPU% (excluding itself), true disk Active% (0–100%), and read/write latency in milliseconds across a synchronized 1.5s window.</p>
+      </div>
+      <div class="pillar">
+        <span class="idx">PILLAR 02</span>
+        <h3 data-i18n="p2_t">Real RAM Pressure</h3>
+        <p data-i18n="p2_d">Surfaces Commit Charge %, swap thrashing (<code>Pages/s</code>), <code>PoolNonpaged</code>, <code>Memory Compression</code>, physical RAM slots, and Top 12 Private RAM.</p>
+      </div>
+      <div class="pillar">
+        <span class="idx">PILLAR 03</span>
+        <h3 data-i18n="p3_t">Zero-Noise Event Logs</h3>
+        <p data-i18n="p3_d">Native XPath query across 7 days catches throttling (37), power loss (41), disk/NVMe (129), Volsnap (25), BSOD (1001), WHEA, GPU resets (4101), and app crashes.</p>
+      </div>
+      <div class="pillar">
+        <span class="idx">PILLAR 04</span>
+        <h3 data-i18n="p4_t">BFS DiskMap &amp; Safety</h3>
+        <p data-i18n="p4_d">Time-bounded BFS finds Docker/WSL <code>.vhdx</code> and Top 15 giant files without hanging full SSDs — paired with 100% reversible startup and age-safe cleanup.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="modes">
+  <div class="wrap">
+    <div class="kicker" data-i18n="k2">02 / Six Native Modes</div>
+    <h2 data-i18n="h2_2">One inspectable PowerShell script covering triage, storage, startup, and cleanup.</h2>
+    <div class="filters" role="tablist" aria-label="Filter modes by category">
+      <button class="flt active" data-filter="all">All (5)</button>
+      <button class="flt" data-filter="readonly">Read-Only</button>
+      <button class="flt" data-filter="storage">Storage</button>
+      <button class="flt" data-filter="startup">Startup</button>
+      <button class="flt" data-filter="cleanup">Cleanup</button>
+    </div>
+
+    <div class="modes-list">
+      <article class="row" data-cats="readonly">
+        <div>
+          <span class="badge safe">Read-Only · ~10s</span>
+          <h3>-Mode diagnose</h3>
+          <p data-i18n="m1_d">Complete health triage in a single pass: privilege level, pending Windows Update reboot, Fast Startup uptime alert, 2-sample CPU &amp; disk latency, RAM Commit/Pages/s, decoded <code>PROCTHROTTLEMAX</code> %, Intel/AMD/NVIDIA GPU usage, PnP driver errors, and 7-day XPath critical logs.</p>
+          <div class="tags"><span>2-Sample Delta</span><span>XPath Logs</span><span>SMART (Admin)</span><span>GPU Native</span></div>
+        </div>
+        <div class="codecard"><span class="cm"># Live non-Admin triage (~10s, zero dependencies)</span>
+<span class="ok">RAM Pressure:</span> Commit 11.33/13.05 GB (86.8%) | Pages/s: 255 | Comp: 588 MB
+<span class="wrn">CPU Max (PROCTHROTTLEMAX):</span> AC=100% | DC=90% [WARN: limits boost]
+<span class="ok">Activity 0 C::</span> Active:7% | Read:1319 KB/s (0.21 ms) | Write:3520 KB/s (0.29 ms)
+<span class="err">[Kernel-Processor-Power ID 37]</span> (3x) · <span class="err">[Volsnap ID 25]</span> (2x)</div>
+      </article>
+
+      <article class="row" data-cats="readonly storage">
+        <div>
+          <span class="badge safe">Read-Only · BFS</span>
+          <h3>-Mode diskmap</h3>
+          <p data-i18n="m2_d">Time-bounded Breadth-First Search with a 22s global cap and pure <code>.NET</code> fallback if EDR/CLM blocks Win32. Instantly probes Docker/WSL <code>*.vhdx</code>, Windows Installer, Update Cache, CrashDumps, Recycle Bin, VSS (Admin), and lists the Top 15 largest individual files.</p>
+          <div class="tags"><span>Win32 BFS</span><span>.NET Fallback</span><span>Top 15 Files</span><span>-Drive D</span></div>
+        </div>
+        <div class="codecard"><span class="cm"># Instant hidden hogs + Top 15 largest files (&gt;= 300 MB)</span>
+<span class="err">  12.12 GB</span>  repo\.git\objects\pack\pack-2669...pack
+<span class="wrn">   5.23 GB</span>  C:\pagefile.sys  ·  3.13 GB  hiberfil.sys
+<span class="ok">   1.56 GB</span>  [WSL/Docker VHDX] Docker\wsl\disk\docker_data.vhdx
+<span class="ok">   0.90 GB</span>  [Windows Installer] C:\Windows\Installer</div>
+      </article>
+
+      <article class="row" data-cats="readonly startup">
+        <div>
+          <span class="badge safe">Read-Only · 7 Scopes</span>
+          <h3>-Mode startup-audit</h3>
+          <p data-i18n="m3_d">Maps every Windows logon entry with its real effective state (<code>ENABLED</code>/<code>DISABLED</code>) across <code>HKCU_Run</code>, <code>HKLM_Run</code>, <code>HKLM_Run32</code> (WOW6432Node), User &amp; All-Users Startup folders, multi-task <code>MSIX</code> packages, and non-Microsoft <code>AtLogon</code> Scheduled Tasks.</p>
+          <div class="tags"><span>HKCU / HKLM</span><span>WOW6432Node</span><span>MSIX Store</span><span>ScheduledTask</span></div>
+        </div>
+        <div class="codecard"><span class="cm"># Full 7-scope startup inventory</span>
+HKCU_Run       <span class="ok">ENABLED</span>   OneDrive
+HKLM_Run       <span class="ok">ENABLED</span>   SecurityHealth
+HKLM_Run32     <span class="wrn">DISABLED</span>  Steam
+MSIX           <span class="ok">ENABLED</span>   AppUp.IntelGraphicsExperience
+ScheduledTask  <span class="ok">ENABLED</span>   GoogleUpdaterTaskUser...</div>
+      </article>
+
+      <article class="row" data-cats="startup">
+        <div>
+          <span class="badge mut">Reversible · -DryRun First</span>
+          <h3>-Mode startup-disable / enable</h3>
+          <p data-i18n="m4_d">Never deletes registry keys or shortcuts. Writes the exact Windows <code>StartupApproved</code> binary flag and MSIX <code>State</code> DWORD used by Task Manager. Automatically protects antivirus, hardware drivers, and <code>OneDrive</code>, and blocks blanket <code>*</code> wildcards.</p>
+          <div class="tags"><span>100% Reversible</span><span>AV/Driver Shield</span><span>-Preset Heavy</span><span>-DryRun</span></div>
+        </div>
+        <div class="codecard"><span class="cm"># Built-in safety guardrails enforced on -Preset AND -Names</span>
+<span class="err">BLOCKED:</span> invalid blanket wildcard in -Names ('*')
+<span class="ok">PROTECTED (skipped):</span> [HKLM_Run] SecurityHealth (critical AV)
+<span class="ok">PROTECTED (skipped):</span> [HKCU_Run] OneDrive (cloud sync preserved)
+<span class="wrn">[DRY-RUN] DISABLE</span> [HKCU_Run] Discord, Spotify</div>
+      </article>
+
+      <article class="row" data-cats="cleanup storage">
+        <div>
+          <span class="badge mut">Age-Safe · &gt; 24h Only</span>
+          <h3>-Mode cleanup-safe</h3>
+          <p data-i18n="m5_d">Always preview with <code>-DryRun</code> first. Preserves temporary files touched within the last 24 hours so running installers never break, includes <code>%LOCALAPPDATA%\CrashDumps</code>, supports optional <code>-IncludeRecycleBin</code>, and explicitly reports <code>[ACCESS DENIED]</code> when non-Admin.</p>
+          <div class="tags"><span>-MinAgeHours 24</span><span>CrashDumps</span><span>Honest ACL</span><span>-DryRun</span></div>
+        </div>
+        <div class="codecard"><span class="cm"># Safe dry-run with honest permission reporting</span>
+Safety filter: preserving temp files modified in the last 24h.
+C:\Users\...\Temp: <span class="ok">0.12 GB</span> (18 eligible of 27 files)
+C:\Windows\Temp:   <span class="wrn">[ACCESS DENIED - requires Administrator]</span>
+User CrashDumps:   <span class="ok">0.48 GB</span> (10 eligible of 10 files)</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="standards">
+  <div class="wrap">
+    <div class="kicker" data-i18n="k3">03 / Engineering Standards</div>
+    <h2 data-i18n="h2_3">Built with CraftLab-grade safety, clarity, and determinism.</h2>
+    <ol class="rules">
+      <li><span class="n">01</span><div><h3 data-i18n="r1_t">100% local &amp; offline</h3><p data-i18n="r1_d">Zero telemetry, zero outbound requests, zero external modules. Inspect the entire script in one file before running.</p></div></li>
+      <li><span class="n">02</span><div><h3 data-i18n="r2_t">Language-independent Windows APIs</h3><p data-i18n="r2_d">Uses English CIM/WMI classes, Event Log XPath, and hex parsing so it works identically on EN-US, PT-BR, ES, DE, and JP Windows.</p></div></li>
+      <li><span class="n">03</span><div><h3 data-i18n="r3_t">Reversible &amp; consent-first</h3><p data-i18n="r3_d"><code>SKILL.md</code> requires <code>-DryRun</code> previews and explicit user confirmation before toggling startup entries or clearing temp files.</p></div></li>
+      <li><span class="n">04</span><div><h3 data-i18n="r4_t">CI-verified on windows-latest</h3><p data-i18n="r4_d">Every commit runs PowerShell AST parsing, <code>SKILL.md</code> frontmatter validation, and 5 read-only smoke tests on GitHub Actions.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="thesis">
+  <div class="wrap">
+    <div class="mission">
+      <div class="kicker" data-i18n="k4">04 / Design Thesis</div>
+      <h2 data-i18n="h2_4">Make Windows diagnostics inspectable, deterministic, and <span style="color:var(--lime)">safe enough for AI agents to run locally</span>.</h2>
+      <p class="lead" style="margin-top:16px" data-i18n="lead_4">AI agents shouldn't improvise ad-hoc registry edits or fragile one-liners on a user's machine. Packaging verified telemetry, honest permission checks, and reversible guardrails into a single portable skill makes troubleshooting fast and trustworthy.</p>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="wrap">
+    <div class="kicker" data-i18n="k5">05 / Quickstart &amp; CLI</div>
+    <h2 data-i18n="h2_5">Install in one command or run standalone in PowerShell.</h2>
+    <div class="steps">
+      <div class="card"><div class="lab">1 / Install Skill</div><p data-i18n="s1_d">Add to Antigravity, Claude Code, Codex, or Cursor via <code>npx skills add</code> or copy <code>skills/windows-pc-doctor</code>.</p></div>
+      <div class="card"><div class="lab">2 / Run Read-Only Triage</div><p data-i18n="s2_d">Ask your agent to diagnose freezes/heat or run <code>-Mode diagnose</code> directly — zero files or keys modified.</p></div>
+      <div class="card"><div class="lab">3 / Preview &amp; Optimize</div><p data-i18n="s3_d">Run <code>-DryRun</code> on startup or temp cleanup first, inspect the exact list, and apply only what you approve.</p></div>
+    </div>
+
+    <div class="cli-box">
+      <div class="cli-head">
+        <div class="cli-tabs">
+          <button class="cli-tab active" data-cli="skills">Agent Skills CLI</button>
+          <button class="cli-tab" data-cli="diagnose">Diagnose</button>
+          <button class="cli-tab" data-cli="diskmap">DiskMap</button>
+          <button class="cli-tab" data-cli="startup">Startup (-DryRun)</button>
+          <button class="cli-tab" data-cli="cleanup">Cleanup (-DryRun)</button>
+        </div>
+        <button class="copy-btn" id="copyCli" type="button">Copy</button>
+      </div>
+      <pre class="cli-pre" id="cliCode">npx skills add marlon-agents/windows-pc-doctor</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <div class="brand" style="margin-bottom:10px">
+          <img src="assets/mark.svg" alt="windows-pc-doctor mark" width="28" height="28">
+          <span>windows-pc-doctor</span>
+        </div>
+        <p style="max-width:25em" data-i18n="ft_desc">Native Windows 10/11 PC diagnostics and safe optimization skill for AI agents and PowerShell. Zero dependencies.</p>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor">GitHub Repository</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/releases/tag/v1.0.0">Release v1.0.0</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/blob/main/skills/windows-pc-doctor/SKILL.md">SKILL.md</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/actions">Windows CI</a>
+      </div>
+      <div>
+        <h4>Documentation</h4>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/blob/main/SECURITY.md">Security Policy</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/marlon-agents/windows-pc-doctor/blob/main/LICENSE">MIT License</a>
+      </div>
+      <div>
+        <h4>Author &amp; Style</h4>
+        <a href="https://github.com/marlon-agents">Marlon Ferreira</a>
+        <a href="#demo">Promo Video</a>
+        <a href="#modes">6 Native Modes</a>
+        <a href="#quickstart">Quickstart</a>
+      </div>
+    </div>
+    <p style="margin-top:34px;font-size:13px">MIT Licensed · © 2026 Marlon Ferreira · Design inspired by CraftLab AI</p>
+  </div>
+</footer>
+
+<script>
+const cmds = {
+  skills: `npx skills add marlon-agents/windows-pc-doctor`,
+  diagnose: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\skills\\windows-pc-doctor\\scripts\\pc_doctor.ps1 -Mode diagnose`,
+  diskmap: `powershell -NoProfile -ExecutionPolicy Bypass -File .\\skills\\windows-pc-doctor\\scripts\\pc_doctor.ps1 -Mode diskmap`,
+  startup: `# Always preview with -DryRun first (100% reversible)\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\skills\\windows-pc-doctor\\scripts\\pc_doctor.ps1 -Mode startup-disable -Preset Heavy -DryRun`,
+  cleanup: `# Preview temp files older than 24h + CrashDumps\npowershell -NoProfile -ExecutionPolicy Bypass -File .\\skills\\windows-pc-doctor\\scripts\\pc_doctor.ps1 -Mode cleanup-safe -DryRun`
+};
+
+// Mode filters
+document.querySelectorAll('.flt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.flt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.modes-list .row').forEach(row => {
+      const show = f === 'all' || row.dataset.cats.split(' ').includes(f);
+      row.classList.toggle('hidden', !show);
+    });
+  });
+});
+
+// CLI tabs
+document.querySelectorAll('.cli-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.cli-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('cliCode').textContent = cmds[tab.dataset.cli];
+  });
+});
+
+// Copy buttons
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  } catch {}
+}
+document.getElementById('copyCli').addEventListener('click', (e) => copyText(document.getElementById('cliCode').textContent, e.target));
+document.getElementById('copyHero').addEventListener('click', (e) => copyText(document.getElementById('heroCmd').textContent, e.target));
+
+// Video chapter quick-seek
+const vid = document.getElementById('promoVideo');
+document.querySelectorAll('.chap').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.chap').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    vid.currentTime = parseFloat(btn.dataset.seek);
+    vid.play().catch(() => {});
+  });
+});
+
+// Instant EN / PT-BR toggle
+const i18nPT = {
+  nav_pillars: 'Pilares',
+  nav_modes: 'Modos',
+  nav_standards: 'Padrões',
+  nav_quickstart: 'Início Rápido',
+  hero_pill: 'Skill Open-Source · Windows 10/11 · MIT',
+  hero_h1: 'Diagnóstico nativo e otimização segura para <span class="accent">PCs Windows</span>.',
+  hero_sub: 'Dê ao seu agente de IA ou terminal PowerShell uma única skill 100% local e sem dependências para diagnosticar travamentos, pressão de RAM, latência de SSD, throttling, BSODs e disco cheio em ~10 segundos.',
+  cta_install: 'Instalar Skill',
+  cta_github: 'Ver no GitHub',
+  video_caption: 'Vídeo de Divulgação (24s) · 1280×720 HD · Áudio Procedural (-14 LUFS)',
+  k1: '01 / Pilares de Diagnóstico',
+  h2_1: 'Telemetria real de hardware e Windows, organizada em quatro frentes determinísticas.',
+  lead_1: 'Sem strings quebradas de <code>Get-Counter</code> traduzido, sem instaladores externos e sem achismo. Cada métrica usa CIM/WMI nativo, Event Log via XPath e APIs Win32.',
+  p1_t: 'Medição Real em 2 Amostras',
+  p1_d: 'Mede CPU real por processo (excluindo o próprio script), tempo ativo real do disco (0–100%) e latência de leitura/escrita em milissegundos numa janela de 1,5s.',
+  p2_t: 'Pressão Real de RAM',
+  p2_d: 'Expõe Commit Charge %, thrashing (<code>Pages/s</code>), <code>PoolNonpaged</code>, <code>Memory Compression</code>, slots físicos de RAM e Top 12 por RAM privada.',
+  p3_t: 'Event Log sem Ruído',
+  p3_d: 'Consulta XPath de 7 dias captura throttling (37), desligamento (41), falhas NVMe (129), Volsnap (25), BSOD (1001), WHEA, reset de GPU (4101) e crashes de apps.',
+  p4_t: 'DiskMap BFS e Proteções',
+  p4_d: 'Busca BFS com teto de 22s encontra <code>.vhdx</code> de Docker/WSL e os Top 15 arquivos gigantes sem travar SSDs cheios — com inicialização 100% reversível.',
+  k2: '02 / Seis Modos Nativos',
+  h2_2: 'Um único script PowerShell auditável cobrindo triagem, espaço, inicialização e limpeza.',
+  m1_d: 'Triagem completa em uma passagem: privilégio Admin, reinicialização pendente, alerta de Inicialização Rápida, 2 amostras de CPU e latência de disco, Commit/Pages/s, <code>PROCTHROTTLEMAX</code> em %, GPU Intel/AMD/NVIDIA, drivers PnP e logs XPath de 7 dias.',
+  m2_d: 'Busca BFS com orçamento global de 22s e fallback automático em <code>.NET</code> puro se EDR/CLM bloquear Win32. Sonda <code>*.vhdx</code> do Docker/WSL, Windows Installer, Update Cache, CrashDumps, Lixeira, VSS (Admin) e lista os Top 15 maiores arquivos.',
+  m3_d: 'Mapeia toda inicialização com estado real (<code>ENABLED</code>/<code>DISABLED</code>) em <code>HKCU_Run</code>, <code>HKLM_Run</code>, <code>HKLM_Run32</code>, pastas Startup (usuário/global), pacotes <code>MSIX</code> e Tarefas Agendadas de logon.',
+  m4_d: 'Nunca apaga chaves do Registro nem atalhos. Altera apenas os flags oficiais <code>StartupApproved</code> e MSIX <code>State</code> sincronizados com o Gerenciador de Tarefas. Protege antivírus, drivers e <code>OneDrive</code> e bloqueia wildcard <code>*</code>.',
+  m5_d: 'Sempre simule com <code>-DryRun</code> primeiro. Preserva temporários modificados nas últimas 24h, inclui <code>%LOCALAPPDATA%\CrashDumps</code>, suporta <code>-IncludeRecycleBin</code> e reporta <code>[ACCESS DENIED]</code> honestamente sem Admin.',
+  k3: '03 / Padrões de Engenharia',
+  h2_3: 'Construído com segurança, clareza e determinismo no padrão CraftLab.',
+  r1_t: '100% local e offline',
+  r1_d: 'Zero telemetria, zero requisições externas, zero pacotes de terceiros. Inspecione o script inteiro em um único arquivo antes de rodar.',
+  r2_t: 'Independente do idioma do Windows',
+  r2_d: 'Usa classes CIM/WMI em inglês, Event Log XPath e decodificação hexadecimal — funciona igualmente em Windows PT-BR, EN-US, ES, DE e JP.',
+  r3_t: 'Reversível e com consentimento',
+  r3_d: 'O <code>SKILL.md</code> exige simulação <code>-DryRun</code> e aprovação explícita antes de alterar inicialização ou apagar temporários.',
+  r4_t: 'Validado em CI no windows-latest',
+  r4_d: 'Todo push roda validação AST do PowerShell, checagem do frontmatter <code>SKILL.md</code> e 5 testes smoke somente leitura no GitHub Actions.',
+  k4: '04 / Tese de Projeto',
+  h2_4: 'Tornar o diagnóstico Windows auditável, determinístico e <span style="color:var(--lime)">seguro para agentes de IA rodarem localmente</span>.',
+  lead_4: 'Agentes de IA não deveriam improvisar edições no Registro nem comandos frágeis na máquina do usuário. Empacotar telemetria real, checagem honesta de permissões e travas reversíveis em uma skill portátil torna o suporte rápido e confiável.',
+  k5: '05 / Início Rápido & CLI',
+  h2_5: 'Instale em um comando ou execute direto no PowerShell.',
+  s1_d: 'Adicione no Antigravity, Claude Code, Codex ou Cursor via <code>npx skills add</code> ou copie <code>skills/windows-pc-doctor</code>.',
+  s2_d: 'Peça ao agente para diagnosticar travamentos/calor ou rode <code>-Mode diagnose</code> direto — nenhum arquivo ou chave é alterado.',
+  s3_d: 'Rode <code>-DryRun</code> na inicialização ou limpeza primeiro, revise a lista exata e aplique somente o que aprovar.',
+  ft_desc: 'Skill nativa de diagnóstico e otimização segura de Windows 10/11 para agentes de IA e PowerShell. Zero dependências.'
+};
+const i18nEN = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { i18nEN[el.dataset.i18n] = el.innerHTML; });
+
+let curLang = 'en';
+document.getElementById('langToggle').addEventListener('click', (e) => {
+  curLang = curLang === 'en' ? 'pt' : 'en';
+  const dict = curLang === 'pt' ? i18nPT : i18nEN;
+  document.documentElement.lang = curLang === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    if (dict[el.dataset.i18n]) el.innerHTML = dict[el.dataset.i18n];
+  });
+  e.target.textContent = curLang === 'pt' ? 'EN' : 'PT-BR';
+});
+</script>
+</body>
+</html>
